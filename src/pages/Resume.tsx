@@ -1,165 +1,273 @@
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Upload, FileText, Plus, Edit2, Trash2, CheckCircle } from "lucide-react";
+import { Upload, FileText, Brain } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 
+/* ================= JOB ROLES (MAX 10) ================= */
+const JOB_ROLES: Record<string, string[]> = {
+  "Frontend Developer": [
+    "html",
+    "css",
+    "javascript",
+    "react",
+    "typescript",
+    "next.js",
+  ],
+  "Backend Developer": [
+    "node.js",
+    "express",
+    "sql",
+    "mongodb",
+    "postgresql",
+    "api design",
+  ],
+  "Full Stack Developer": [
+    "react",
+    "node.js",
+    "sql",
+    "typescript",
+    "system design",
+  ],
+  "Software Engineer": [
+    "data structures",
+    "algorithms",
+    "system design",
+    "javascript",
+    "sql",
+  ],
+  "Data Analyst": [
+    "sql",
+    "python",
+    "excel",
+    "power bi",
+    "statistics",
+  ],
+  "Data Scientist": [
+    "python",
+    "machine learning",
+    "statistics",
+    "sql",
+    "data visualization",
+  ],
+  "DevOps Engineer": [
+    "aws",
+    "docker",
+    "kubernetes",
+    "ci/cd",
+    "linux",
+  ],
+  "Mobile App Developer": [
+    "flutter",
+    "react native",
+    "android",
+    "ios",
+    "javascript",
+  ],
+  "Java Developer": [
+    "java",
+    "spring boot",
+    "sql",
+    "hibernate",
+    "microservices",
+  ],
+  "AI / ML Engineer": [
+    "python",
+    "machine learning",
+    "deep learning",
+    "tensorflow",
+    "data structures",
+  ],
+};
+
+/* ================= ANALYZER ================= */
+function analyzeResume(resumeSkills: string[], jobSkills: string[]) {
+  const matchedSkills = jobSkills.filter((skill) =>
+    resumeSkills.includes(skill)
+  );
+
+  const missingSkills = jobSkills.filter(
+    (skill) => !resumeSkills.includes(skill)
+  );
+
+  const score = jobSkills.length
+    ? Math.round((matchedSkills.length / jobSkills.length) * 100)
+    : 0;
+
+  return { score, matchedSkills, missingSkills };
+}
+
 export default function Resume() {
-  const [hasResume, setHasResume] = useState(false);
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const [resumeSkills, setResumeSkills] = useState<string[]>([]);
+  const [jobSkills, setJobSkills] = useState<string[]>([]);
+  const [selectedRole, setSelectedRole] = useState("");
+  const [jobDescription, setJobDescription] = useState("");
+  const [isAnalyzed, setIsAnalyzed] = useState(false);
+
+  const analysis = analyzeResume(resumeSkills, jobSkills);
+
+  const scoreColor =
+    analysis.score >= 80
+      ? "text-green-600"
+      : analysis.score >= 60
+      ? "text-yellow-500"
+      : "text-red-600";
+
+  /* ================= ANALYZE ================= */
+  const handleAnalyze = () => {
+    if (!resumeFile || jobSkills.length === 0) return;
+
+    // 🔥 TEMP resume parsing (replace with AI later)
+    setResumeSkills(["react", "node.js", "sql"]);
+    setIsAnalyzed(true);
+  };
 
   return (
     <DashboardLayout>
-      <div className="space-y-6 animate-fade-in">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Resume Manager</h1>
-          <p className="text-muted-foreground mt-1">
-            Upload your resume or enter your details manually
-          </p>
-        </div>
+      <div className="space-y-6">
+        <h1 className="text-3xl font-bold">Resume Skill Matcher</h1>
 
-        <Tabs defaultValue="upload" className="space-y-6">
-          <TabsList>
-            <TabsTrigger value="upload" className="gap-2">
-              <Upload className="w-4 h-4" />
-              Upload Resume
-            </TabsTrigger>
-            <TabsTrigger value="manual" className="gap-2">
-              <Edit2 className="w-4 h-4" />
-              Manual Entry
-            </TabsTrigger>
-          </TabsList>
+        <Tabs defaultValue="upload">
 
           <TabsContent value="upload" className="space-y-6">
+            {/* ================= UPLOAD RESUME ================= */}
             <Card>
               <CardHeader>
-                <CardTitle>Upload Your Resume</CardTitle>
-                <CardDescription>
-                  Upload a PDF or DOCX file and our AI will extract your skills and experience
-                </CardDescription>
+                <CardTitle>Upload Resume</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="border-2 border-dashed rounded-lg p-12 text-center hover:border-primary/50 transition-colors cursor-pointer">
-                  <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                    <Upload className="w-8 h-8 text-primary" />
-                  </div>
-                  <h3 className="font-semibold mb-1">Drop your resume here</h3>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    or click to browse files
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Supports PDF and DOCX (max 10MB)
-                  </p>
-                </div>
+                <label className="border-2 border-dashed p-12 block text-center cursor-pointer">
+                  <input
+                    type="file"
+                    hidden
+                    accept=".pdf,.doc,.docx"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setResumeFile(file);
+                        setIsAnalyzed(false);
+                      }
+                    }}
+                  />
+                  <Upload className="mx-auto mb-3" />
+                  {resumeFile ? resumeFile.name : "Click to upload resume"}
+                </label>
               </CardContent>
             </Card>
 
-            {!hasResume && (
-              <Card className="border-primary/20 bg-accent/30">
-                <CardContent className="py-6">
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <FileText className="w-5 h-5 text-primary" />
+            {/* ================= JOB ROLE DROPDOWN ================= */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Select Job Role</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <select
+                  className="w-full border rounded-md p-2"
+                  value={selectedRole}
+                  onChange={(e) => {
+                    const role = e.target.value;
+                    setSelectedRole(role);
+                    setJobSkills(JOB_ROLES[role] || []);
+                    setIsAnalyzed(false);
+                  }}
+                >
+                  <option value="">-- Select a job role --</option>
+                  {Object.keys(JOB_ROLES).map((role) => (
+                    <option key={role} value={role}>
+                      {role}
+                    </option>
+                  ))}
+                </select>
+              </CardContent>
+            </Card>
+
+            {/* ================= OPTIONAL JD ================= */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Job Description (Optional)</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Textarea
+                  placeholder="Paste job description..."
+                  value={jobDescription}
+                  onChange={(e) => setJobDescription(e.target.value)}
+                />
+              </CardContent>
+            </Card>
+
+            {/* ================= ANALYZE ================= */}
+            {resumeFile && jobSkills.length > 0 && !isAnalyzed && (
+              <div className="flex justify-end">
+                <Button onClick={handleAnalyze} className="gap-2">
+                  <Brain className="w-4 h-4" />
+                  Analyze Resume
+                </Button>
+              </div>
+            )}
+
+            {/* ================= RESULT ================= */}
+            {isAnalyzed && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Analysis Result</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <h2
+                    className={`text-4xl font-bold text-center ${scoreColor}`}
+                  >
+                    {analysis.score}%
+                  </h2>
+
+                  <div>
+                    <h4 className="text-green-600 font-medium">
+                      Matched Skills
+                    </h4>
+                    <div className="flex flex-wrap gap-2">
+                      {analysis.matchedSkills.map((s) => (
+                        <span
+                          key={s}
+                          className="px-3 py-1 bg-green-100 rounded-full"
+                        >
+                          {s}
+                        </span>
+                      ))}
                     </div>
-                    <div>
-                      <h4 className="font-medium mb-1">No resume uploaded yet</h4>
-                      <p className="text-sm text-muted-foreground">
-                        Upload your resume to get personalized interview questions based on your 
-                        experience and skills. Our AI will analyze your background to create 
-                        relevant practice scenarios.
-                      </p>
+                  </div>
+
+                  <div>
+                    <h4 className="text-red-600 font-medium">Missing Skills</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {analysis.missingSkills.map((s) => (
+                        <span
+                          key={s}
+                          className="px-3 py-1 bg-red-100 rounded-full"
+                        >
+                          {s}
+                        </span>
+                      ))}
                     </div>
                   </div>
                 </CardContent>
               </Card>
             )}
-          </TabsContent>
 
-          <TabsContent value="manual" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Professional Summary</CardTitle>
-                <CardDescription>
-                  A brief overview of your professional background
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Textarea
-                  placeholder="Experienced software engineer with 5+ years of expertise in full-stack development..."
-                  className="min-h-[120px]"
-                />
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Skills</CardTitle>
-                <CardDescription>
-                  Add your technical and soft skills
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex flex-wrap gap-2">
-                  {["JavaScript", "React", "Node.js", "Python"].map((skill) => (
-                    <div
-                      key={skill}
-                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-sm"
-                    >
-                      {skill}
-                      <button className="hover:text-destructive">
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex gap-2">
-                  <Input placeholder="Add a skill" />
-                  <Button size="icon">
-                    <Plus className="w-4 h-4" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Work Experience</CardTitle>
-                <CardDescription>
-                  Add your work history
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <Button variant="outline" className="w-full gap-2">
-                  <Plus className="w-4 h-4" />
-                  Add Experience
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Education</CardTitle>
-                <CardDescription>
-                  Add your educational background
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <Button variant="outline" className="w-full gap-2">
-                  <Plus className="w-4 h-4" />
-                  Add Education
-                </Button>
-              </CardContent>
-            </Card>
-
-            <div className="flex justify-end">
-              <Button className="gap-2">
-                <CheckCircle className="w-4 h-4" />
-                Save Profile
-              </Button>
-            </div>
+            {/* ================= EMPTY STATE ================= */}
+            {!resumeFile && (
+              <Card>
+                <CardContent className="flex gap-3 py-4">
+                  <FileText />
+                  Upload resume to start
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
         </Tabs>
       </div>

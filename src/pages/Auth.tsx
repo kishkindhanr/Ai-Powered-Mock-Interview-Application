@@ -124,10 +124,9 @@ export default function Auth() {
       {/* Left side - Branding */}
       <div className="hidden lg:flex lg:w-1/2 gradient-primary p-12 flex-col justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary-foreground/20 flex items-center justify-center">
-            <MessageSquare className="w-6 h-6 text-primary-foreground" />
-          </div>
-          <span className="text-xl font-bold text-primary-foreground">InterviewAI</span>
+                      <img src="/logo.svg" alt="logo" className="w-10 h-10" />
+
+          <span className="text-xl font-bold text-primary-foreground">Ai Powered Mock Interview</span>
         </div>
         
         <div className="space-y-6">

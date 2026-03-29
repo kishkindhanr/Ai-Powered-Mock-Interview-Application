@@ -62,11 +62,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           {/* Logo */}
           <div className="flex h-16 items-center justify-between px-6 border-b border-sidebar-border">
             <Link to="/dashboard" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
-                <MessageSquare className="w-5 h-5 text-primary-foreground" />
-              </div>
+                         <img src="/logo.svg" alt="logo" className="w-10 h-10" />
+
               <span className="text-lg font-semibold text-sidebar-foreground">
-                InterviewAI
+                Ai Powered Mock Inertveiw
               </span>
             </Link>
             <button
